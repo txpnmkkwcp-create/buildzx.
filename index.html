@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuildZX — AI Coding Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0A0A0A;
+      --surface: #111111;
+      --line:    #1E1E1E;
+      --muted:   #3A3A3A;
+      --dim:     #888888;
+      --text:    #E8E8E8;
+      --white:   #FFFFFF;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── OVERHEAD LIGHT ───────────────────────────── */
+    .overhead-light {
+      position: fixed;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 420px;
+      background: radial-gradient(
+        ellipse at 50% 0%,
+        rgba(255,255,255,0.055) 0%,
+        rgba(255,255,255,0.022) 30%,
+        rgba(255,255,255,0.006) 60%,
+        transparent 80%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* light beam shaft */
+    .overhead-light::before {
+      content: '';
+      position: absolute;
+      top: 155px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.18), transparent);
+    }
+
+    /* hot spot on the surface */
+    .light-hotspot {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 4px;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.14) 0%, transparent 100%);
+      border-radius: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ──────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 60px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    /* ── LOGO MARK ── */
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .logo-mark svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .logo-wordmark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--white);
+    }
+
+    .logo-wordmark span {
+      color: var(--dim);
+      font-weight: 400;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--dim);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: color 0.15s;
+    }
+
+    .nav-link:hover { color: var(--text); }
+
+    .btn-login {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--white);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-login:hover {
+      background: var(--text);
+    }
+
+    /* ── MAIN CONTENT ─────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 1;
+      padding-top: 60px;
+    }
+
+    /* ── HERO ─────────────────────────────────────── */
+    .hero {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 80px 40px 80px;
+      position: relative;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--muted);
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(42px, 7vw, 88px);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      color: var(--white);
+      max-width: 800px;
+      margin-bottom: 28px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--dim);
+      font-weight: 300;
+    }
+
+    .hero-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--dim);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 52px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .btn-primary {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--white);
+      border: 1px solid var(--white);
+      padding: 14px 36px;
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: #D0D0D0;
+      border-color: #D0D0D0;
+    }
+
+    .btn-secondary {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--dim);
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 14px 36px;
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--muted);
+    }
+
+    /* ── TERMINAL DEMO ────────────────────────────── */
+    .terminal-wrap {
+      width: 100%;
+      max-width: 640px;
+      margin-top: 72px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .terminal-bar {
+      background: var(--line);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .t-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .t-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 4px;
+    }
+
+    .terminal-body {
+      padding: 24px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .t-prompt { color: var(--muted); }
+    .t-cmd { color: var(--white); }
+    .t-out { color: #6B8F71; }
+    .t-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--white);
+      vertical-align: middle;
+      animation: blink 1.1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* ── DIVIDER ──────────────────────────────────── */
+    .section-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--line);
+    }
+
+    /* ── HOW IT WORKS ─────────────────────────────── */
+    .section {
+      padding: 100px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 56px;
+    }
+
+    .section-label::after {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--muted);
+      margin-top: 12px;
+    }
+
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      margin-bottom: 16px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      margin-top: 64px;
+      border: 1px solid var(--line);
+    }
+
+    .step {
+      padding: 40px 36px;
+      border-right: 1px solid var(--line);
+      position: relative;
+    }
+
+    .step:last-child { border-right: none; }
+
+    .step-n {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      letter-spacing: 0.1em;
+    }
+
+    .step-icon {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 20px;
+    }
+
+    .step h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .step p {
+      font-size: 14px;
+      color: var(--dim);
+      line-height: 1.65;
+    }
+
+    /* ── CAPABILITIES ─────────────────────────────── */
+    .capabilities {
+      padding: 100px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+      margin-top: 64px;
+      border: 1px solid var(--line);
+    }
+
+    .cap-item {
+      padding: 40px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cap-item:nth-child(2n) { border-right: none; }
+    .cap-item:nth-last-child(-n+2) { border-bottom: none; }
+
+    .cap-item h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+    }
+
+    .cap-item p {
+      font-size: 14px;
+      color: var(--dim);
+      line-height: 1.65;
+    }
+
+    .cap-tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+      padding: 3px 8px;
+      margin-bottom: 20px;
+    }
+
+/* ── CTA ──────────────────────────────────────── */
+    .cta-section {
+      padding: 120px 40px;
+      text-align: center;
+      position: relative;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .cta-section h2 {
+      margin-bottom: 24px;
+    }
+
+    .cta-section p {
+      font-size: 15px;
+      color: var(--dim);
+      max-width: 400px;
+      margin: 0 auto 48px;
+      line-height: 1.7;
+    }
+
+    /* ── FOOTER ───────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-left {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 28px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .footer-links a:hover { color: var(--dim); }
+
+    /* ── MODAL OVERLAY ───────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0,0,0,0.85);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      width: 100%;
+      max-width: 400px;
+      margin: 20px;
+    }
+
+    .modal-header {
+      padding: 28px 32px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .modal-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.03em;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      padding: 0;
+      transition: color 0.15s;
+    }
+
+    .modal-close:hover { color: var(--text); }
+
+    .modal-tabs {
+      display: flex;
+      margin: 24px 32px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-tab {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      border: none;
+      padding: 0 0 12px;
+      margin-right: 24px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .modal-tab.active {
+      color: var(--white);
+      border-bottom-color: var(--white);
+    }
+
+    .modal-body {
+      padding: 28px 32px 32px;
+    }
+
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    .btn-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--line);
+      border: 1px solid var(--muted);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px;
+      border-radius: 0;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-google:hover {
+      background: var(--muted);
+      border-color: var(--dim);
+    }
+
+    .google-icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .auth-or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .auth-or span {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .auth-or::before, .auth-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+    .form-field {
+      margin-bottom: 14px;
+    }
+
+    .form-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .form-field input {
+      width: 100%;
+      background: var(--black);
+      border: 1px solid var(--line);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 11px 14px;
+      border-radius: 0;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-field input:focus {
+      border-color: var(--muted);
+    }
+
+    .form-field input::placeholder { color: var(--muted); }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--white);
+      color: var(--black);
+      border: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 13px;
+      border-radius: 0;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-submit:hover { background: #D0D0D0; }
+
+    /* ── RESPONSIVE ───────────────────────────────── */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+
+      .nav-link { display: none; }
+
+      .hero { padding: 60px 20px; text-align: center; }
+
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .step { border-right: none; border-bottom: 1px solid var(--line); }
+      .step:last-child { border-bottom: none; }
+
+      .cap-grid { grid-template-columns: 1fr; }
+      .cap-item { border-right: none !important; border-bottom: 1px solid var(--line); }
+      .cap-item:last-child { border-bottom: none; }
+
+.section, .capabilities, .pricing-section { padding: 72px 20px; }
+
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .footer-links { flex-wrap: wrap; justify-content: center; gap: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .t-cursor { animation: none; opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Overhead light effect -->
+  <div class="overhead-light"></div>
+  <div class="light-hotspot"></div>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a href="/" class="nav-logo">
+      <div class="logo-mark">
+        <!-- Geometric mark: X made of sharp angles -->
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="26" height="26" stroke="#2A2A2A" stroke-width="1"/>
+          <line x1="7" y1="7" x2="21" y2="21" stroke="white" stroke-width="2" stroke-linecap="square"/>
+          <line x1="21" y1="7" x2="7" y2="21" stroke="white" stroke-width="2" stroke-linecap="square"/>
+          <rect x="12" y="12" width="4" height="4" fill="#0A0A0A"/>
+          <rect x="13" y="13" width="2" height="2" fill="white"/>
+        </svg>
+      </div>
+      <span class="logo-wordmark">build<span>ZX</span></span>
+    </a>
+
+    <div class="nav-right">
+      <a href="#how-it-works" class="nav-link">How it works</a>
+      <a href="/legal.html" class="nav-link">Legal</a>
+      <a href="#" class="btn-login" id="openLogin">Log in</a>
+    </div>
+  </nav>
+
+  <!-- ── MAIN ── -->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-eyebrow">AI Coding Agent</div>
+      <h1>Describe it.<br><em>We ship it.</em></h1>
+      <p class="hero-sub">Write what you want to build in plain language. BuildZX writes the code, provisions the stack, and deploys it live — in minutes.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn-primary" id="openSignup">Start building</a>
+        <a href="#how-it-works" class="btn-secondary">See how it works</a>
+      </div>
+
+      <!-- Terminal -->
+      <div class="terminal-wrap">
+        <div class="terminal-bar">
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+          <div class="t-dot"></div>
+          <span class="t-title">buildzx — agent</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">› </span><span class="t-cmd">Build a SaaS dashboard with user auth, a billing page, and a usage chart.</span></div>
+          <div style="margin-top:8px;"><span class="t-out">✓ Scaffolding React + TypeScript</span></div>
+          <div><span class="t-out">✓ Auth routes configured</span></div>
+          <div><span class="t-out">✓ Stripe checkout connected</span></div>
+          <div><span class="t-out">✓ Deployed → yourapp.buildzx.app</span></div>
+          <div style="margin-top:8px;"><span class="t-prompt">› </span><span class="t-cursor"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how-it-works">
+      <div class="section-label">Process</div>
+      <h2>From prompt to production.</h2>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">01</div>
+          <svg class="step-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="8" width="32" height="20" stroke="#3A3A3A" stroke-width="1.5"/>
+            <line x1="8" y1="16" x2="22" y2="16" stroke="#888" stroke-width="1.5" stroke-linecap="square"/>
+            <line x1="8" y1="20" x2="18" y2="20" stroke="#555" stroke-width="1.5" stroke-linecap="square"/>
+            <rect x="23" y="14" width="6" height="6" fill="#2A2A2A" stroke="#555" stroke-width="1"/>
+          </svg>
+          <h3>Describe your app</h3>
+          <p>Write what you need in plain English. Feature lists, rough sketches, or a single sentence — the agent handles the ambiguity.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <svg class="step-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="4,14 12,22 32,6" stroke="#888" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"/>
+            <line x1="4" y1="28" x2="32" y2="28" stroke="#3A3A3A" stroke-width="1" stroke-linecap="square"/>
+            <line x1="4" y1="32" x2="20" y2="32" stroke="#3A3A3A" stroke-width="1" stroke-linecap="square"/>
+          </svg>
+          <h3>Agent builds</h3>
+          <p>BuildZX plans the architecture, writes production-ready code, and wires up dependencies — no back-and-forth needed.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <svg class="step-icon" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="28" height="20" stroke="#3A3A3A" stroke-width="1.5"/>
+            <line x1="18" y1="24" x2="18" y2="30" stroke="#888" stroke-width="1.5" stroke-linecap="square"/>
+            <line x1="10" y1="30" x2="26" y2="30" stroke="#888" stroke-width="1.5" stroke-linecap="square"/>
+            <circle cx="18" cy="14" r="4" stroke="#888" stroke-width="1.5"/>
+          </svg>
+          <h3>Ships live</h3>
+          <p>Your app deploys instantly to a shareable subdomain. Iterate by chatting — every change pushes a new build automatically.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- CAPABILITIES -->
+    <section class="capabilities">
+      <div class="section-label">Capabilities</div>
+      <h2>What the agent can build.</h2>
+
+      <div class="cap-grid">
+        <div class="cap-item">
+          <div class="cap-tag">Frontend</div>
+          <h3>React & TypeScript</h3>
+          <p>Component-based UIs, routing, state management, and responsive layouts — generated and connected automatically.</p>
+        </div>
+        <div class="cap-item">
+          <div class="cap-tag">Backend</div>
+          <h3>APIs & Databases</h3>
+          <p>REST endpoints, database schemas, migrations, and environment variables — provisioned and configured without manual setup.</p>
+        </div>
+        <div class="cap-item">
+          <div class="cap-tag">Auth</div>
+          <h3>Authentication</h3>
+          <p>Email/password, OAuth, and session management wired in from the start — not bolted on as an afterthought.</p>
+        </div>
+        <div class="cap-item">
+          <div class="cap-tag">Deploy</div>
+          <h3>Live on a subdomain</h3>
+          <p>Every build ships to <code style="font-family: Space Mono, monospace; font-size: 12px; color: #888;">yourapp.buildzx.app</code> — shareable immediately, custom domain available on Pro.</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <h2>Build your first app today.</h2>
+      <p>No setup, no configuration. Describe it and see it live in under five minutes.</p>
+      <a href="#" class="btn-primary" id="openSignup2">Start building — it's free</a>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">© 2026 BuildZX</div>
+    <div class="footer-links">
+      <a href="/legal.html">Privacy Policy</a>
+      <a href="/legal.html#terms">Terms of Service</a>
+      <a href="mailto:hello@buildzx.app">Contact</a>
+    </div>
+  </footer>
+
+  <!-- ── AUTH MODAL ── -->
+  <div class="modal-overlay" id="authModal" role="dialog" aria-modal="true" aria-label="Sign in">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Sign in</div>
+        <button class="modal-close" id="closeModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabSignin" onclick="switchTab('signin')">Sign in</button>
+        <button class="modal-tab" id="tabSignup" onclick="switchTab('signup')">Create account</button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- SIGN IN -->
+        <div class="auth-panel active" id="panelSignin">
+          <button class="btn-google" onclick="handleGoogle()">
+            <svg class="google-icon" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+              <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+              <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+              <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="auth-or"><span>or</span></div>
+
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="form-field">
+            <label>Password</label>
+            <input type="password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button class="btn-submit" onclick="handleSignin()">Sign in</button>
+        </div>
+
+        <!-- SIGN UP -->
+        <div class="auth-panel" id="panelSignup">
+          <button class="btn-google" onclick="handleGoogle()">
+            <svg class="google-icon" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+              <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
+              <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
+              <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
+            </svg>
+            Continue with Google
+          </button>
+
+          <div class="auth-or"><span>or</span></div>
+
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="form-field">
+            <label>Password</label>
+            <input type="password" placeholder="Min. 8 characters" autocomplete="new-password" />
+          </div>
+          <button class="btn-submit" onclick="handleSignup()">Create account</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('authModal');
+
+    function openModal(tab) {
+      modal.classList.add('open');
+      switchTab(tab || 'signin');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function switchTab(tab) {
+      const isSignin = tab === 'signin';
+      document.getElementById('tabSignin').classList.toggle('active', isSignin);
+      document.getElementById('tabSignup').classList.toggle('active', !isSignin);
+      document.getElementById('panelSignin').classList.toggle('active', isSignin);
+      document.getElementById('panelSignup').classList.toggle('active', !isSignin);
+      document.getElementById('modalTitle').textContent = isSignin ? 'Sign in' : 'Create account';
+    }
+
+    document.getElementById('openLogin').addEventListener('click', e => { e.preventDefault(); openModal('signin'); });
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('openSignup').addEventListener('click', e => { e.preventDefault(); openModal('signup'); });
+    document.getElementById('openSignup2').addEventListener('click', e => { e.preventDefault(); openModal('signup'); });
+
+
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+    function handleGoogle() { alert('Google OAuth — connect to your auth provider.'); }
+    function handleSignin() { alert('Sign in — connect to your auth backend.'); }
+    function handleSignup() { alert('Create account — connect to your auth backend.'); }
+  </script>
+
+</body>
+</html>
