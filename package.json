@@ -1,0 +1,24 @@
+{
+  "name": "repo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://x-access-token:ghs_13473_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJjdHgiOiJQOHo0NUg1WWtrYWZyY0M0T1UyUnFaNUtGUmNpd3ZPT0lJSkplbVdNcDVBSld2T05WQ0NTTTFJRkxnIiwiZXhwIjoxNzg2ODkzNDgyLCJpYXQiOjE3ODY4ODk4ODIsImlzcyI6ImdpdGh1YiIsImp0aSI6ImY3YmEzOTlmLTNjZTYtNDA3Zi1iMTk0LWU4ZmZlNWNmNjdlNCIsInZlciI6M30.dt20ovvt_Mf_3JMQuYDND_4GYPPjMLTL2J6zaupjKTeVHC5cplXJZn0IoqHSlqaAM4re4SFfJVy0Vzj-r_FOyw@github.com/txpnmkkwcp-create/buildzx..git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/txpnmkkwcp-create/buildzx./issues"
+  },
+  "homepage": "https://github.com/txpnmkkwcp-create/buildzx.#readme",
+  "dependencies": {
+    "@netlify/identity": "^1.2.0"
+  }
+}

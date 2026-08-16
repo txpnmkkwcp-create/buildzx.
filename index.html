@@ -722,6 +722,136 @@
 
     .btn-submit:hover { background: #D0D0D0; }
 
+    /* ── AUTH UI & NOTIFICATIONS ─────────────────── */
+    .auth-alert {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      display: none;
+    }
+
+    .auth-alert.show {
+      display: block;
+    }
+
+    .auth-alert.error {
+      background: rgba(229, 115, 115, 0.12);
+      border: 1px solid rgba(229, 115, 115, 0.4);
+      color: #ff8a80;
+    }
+
+    .auth-alert.success {
+      background: rgba(107, 143, 113, 0.15);
+      border: 1px solid rgba(107, 143, 113, 0.5);
+      color: #a3d9a5;
+    }
+
+    .auth-footer-link {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .auth-footer-link a {
+      font-size: 12px;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .auth-footer-link a:hover {
+      color: var(--white);
+    }
+
+    .btn-submit:disabled,
+    .btn-google:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .nav-user-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-user-email {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--dim);
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-logout {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--dim);
+      background: transparent;
+      border: 1px solid var(--line);
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .btn-logout:hover {
+      color: var(--white);
+      border-color: var(--muted);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--white);
+      padding: 12px 18px;
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: auto;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      border-left: 3px solid #6B8F71;
+    }
+
+    .toast.error {
+      border-left: 3px solid #E57373;
+    }
+
+    .toast.info {
+      border-left: 3px solid #4285F4;
+    }
+
     /* ── RESPONSIVE ───────────────────────────────── */
     @media (max-width: 768px) {
       nav { padding: 0 20px; }
@@ -774,10 +904,14 @@
       <span class="logo-wordmark">build<span>ZX</span></span>
     </a>
 
-    <div class="nav-right">
+    <div class="nav-right" id="navAuthSection">
       <a href="#how-it-works" class="nav-link">How it works</a>
       <a href="/legal.html" class="nav-link">Legal</a>
       <a href="#" class="btn-login" id="openLogin">Log in</a>
+      <div class="nav-user-wrap" id="navUserWrap" style="display: none;">
+        <span class="nav-user-email" id="navUserEmail"></span>
+        <button class="btn-logout" id="logoutBtn" type="button">Log out</button>
+      </div>
     </div>
   </nav>
 
@@ -917,102 +1051,426 @@
       </div>
 
       <div class="modal-tabs">
-        <button class="modal-tab active" id="tabSignin" onclick="switchTab('signin')">Sign in</button>
-        <button class="modal-tab" id="tabSignup" onclick="switchTab('signup')">Create account</button>
+        <button class="modal-tab active" id="tabSignin" type="button">Sign in</button>
+        <button class="modal-tab" id="tabSignup" type="button">Create account</button>
       </div>
 
       <div class="modal-body">
 
         <!-- SIGN IN -->
         <div class="auth-panel active" id="panelSignin">
-          <button class="btn-google" onclick="handleGoogle()">
+          <div class="auth-alert" id="signinAlert"></div>
+
+          <button class="btn-google" id="btnGoogleSignin" type="button">
             <svg class="google-icon" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
               <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
               <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
               <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
               <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
             </svg>
-            Continue with Google
+            <span>Continue with Google</span>
           </button>
 
           <div class="auth-or"><span>or</span></div>
 
-          <div class="form-field">
-            <label>Email</label>
-            <input type="email" placeholder="you@example.com" autocomplete="email" />
-          </div>
-          <div class="form-field">
-            <label>Password</label>
-            <input type="password" placeholder="••••••••" autocomplete="current-password" />
-          </div>
-          <button class="btn-submit" onclick="handleSignin()">Sign in</button>
+          <form id="signinForm" autocomplete="on">
+            <div class="form-field">
+              <label for="signinEmail">Email</label>
+              <input id="signinEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <div class="form-field">
+              <label for="signinPassword">Password</label>
+              <input id="signinPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
+            </div>
+            <button type="submit" class="btn-submit" id="btnSigninSubmit">Sign in</button>
+            <div class="auth-footer-link">
+              <a href="#" id="forgotPasswordLink">Forgot your password?</a>
+            </div>
+          </form>
         </div>
 
         <!-- SIGN UP -->
         <div class="auth-panel" id="panelSignup">
-          <button class="btn-google" onclick="handleGoogle()">
+          <div class="auth-alert" id="signupAlert"></div>
+
+          <button class="btn-google" id="btnGoogleSignup" type="button">
             <svg class="google-icon" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
               <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
               <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z" fill="#34A853"/>
               <path d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/>
               <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/>
             </svg>
-            Continue with Google
+            <span>Continue with Google</span>
           </button>
 
           <div class="auth-or"><span>or</span></div>
 
-          <div class="form-field">
-            <label>Email</label>
-            <input type="email" placeholder="you@example.com" autocomplete="email" />
-          </div>
-          <div class="form-field">
-            <label>Password</label>
-            <input type="password" placeholder="Min. 8 characters" autocomplete="new-password" />
-          </div>
-          <button class="btn-submit" onclick="handleSignup()">Create account</button>
+          <form id="signupForm" autocomplete="on">
+            <div class="form-field">
+              <label for="signupName">Full Name</label>
+              <input id="signupName" type="text" placeholder="Jane Doe" autocomplete="name" />
+            </div>
+            <div class="form-field">
+              <label for="signupEmail">Email</label>
+              <input id="signupEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <div class="form-field">
+              <label for="signupPassword">Password</label>
+              <input id="signupPassword" type="password" placeholder="Min. 8 characters" autocomplete="new-password" minlength="8" required />
+            </div>
+            <button type="submit" class="btn-submit" id="btnSignupSubmit">Create account</button>
+          </form>
+        </div>
+
+        <!-- PASSWORD RESET / RECOVERY -->
+        <div class="auth-panel" id="panelRecovery">
+          <div class="auth-alert" id="recoveryAlert"></div>
+          <p style="font-size: 13px; color: var(--dim); margin-bottom: 16px; line-height: 1.5;">Enter your account email to receive a password recovery link.</p>
+          <form id="recoveryForm" autocomplete="on">
+            <div class="form-field">
+              <label for="recoveryEmail">Email</label>
+              <input id="recoveryEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+            </div>
+            <button type="submit" class="btn-submit" id="btnRecoverySubmit">Send Reset Link</button>
+            <div class="auth-footer-link">
+              <a href="#" id="backToSigninLink">Back to Sign in</a>
+            </div>
+          </form>
         </div>
 
       </div>
     </div>
   </div>
 
-  <script>
-    const modal = document.getElementById('authModal');
+  <!-- ── TOAST NOTIFICATION CONTAINER ── -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    function openModal(tab) {
+  <script type="module">
+    import {
+      login,
+      signup,
+      oauthLogin,
+      getUser,
+      logout,
+      handleAuthCallback,
+      onAuthChange,
+      requestPasswordRecovery,
+      AuthError,
+      MissingIdentityError
+    } from './identity.js';
+
+    const modal = document.getElementById('authModal');
+    const openLoginBtn = document.getElementById('openLogin');
+    const navUserWrap = document.getElementById('navUserWrap');
+    const navUserEmail = document.getElementById('navUserEmail');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const toastContainer = document.getElementById('toastContainer');
+
+    let currentUser = null;
+
+    function openModal(tab = 'signin') {
+      clearAllAlerts();
       modal.classList.add('open');
-      switchTab(tab || 'signin');
+      switchTab(tab);
       document.body.style.overflow = 'hidden';
     }
 
     function closeModal() {
       modal.classList.remove('open');
       document.body.style.overflow = '';
+      clearAllAlerts();
     }
 
     function switchTab(tab) {
+      clearAllAlerts();
       const isSignin = tab === 'signin';
+      const isSignup = tab === 'signup';
+      const isRecovery = tab === 'recovery';
+
       document.getElementById('tabSignin').classList.toggle('active', isSignin);
-      document.getElementById('tabSignup').classList.toggle('active', !isSignin);
+      document.getElementById('tabSignup').classList.toggle('active', isSignup);
+
       document.getElementById('panelSignin').classList.toggle('active', isSignin);
-      document.getElementById('panelSignup').classList.toggle('active', !isSignin);
-      document.getElementById('modalTitle').textContent = isSignin ? 'Sign in' : 'Create account';
+      document.getElementById('panelSignup').classList.toggle('active', isSignup);
+      document.getElementById('panelRecovery').classList.toggle('active', isRecovery);
+
+      if (isRecovery) {
+        document.getElementById('modalTitle').textContent = 'Reset Password';
+      } else {
+        document.getElementById('modalTitle').textContent = isSignin ? 'Sign in' : 'Create account';
+      }
     }
 
-    document.getElementById('openLogin').addEventListener('click', e => { e.preventDefault(); openModal('signin'); });
-    document.getElementById('closeModal').addEventListener('click', closeModal);
-    document.getElementById('openSignup').addEventListener('click', e => { e.preventDefault(); openModal('signup'); });
-    document.getElementById('openSignup2').addEventListener('click', e => { e.preventDefault(); openModal('signup'); });
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
 
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function showAlert(panel, message, type = 'error') {
+      const alertEl = document.getElementById(`${panel}Alert`);
+      if (alertEl) {
+        alertEl.textContent = message;
+        alertEl.className = `auth-alert ${type} show`;
+      }
+    }
+
+    function clearAlert(panel) {
+      const alertEl = document.getElementById(`${panel}Alert`);
+      if (alertEl) {
+        alertEl.textContent = '';
+        alertEl.className = 'auth-alert';
+      }
+    }
+
+    function clearAllAlerts() {
+      clearAlert('signin');
+      clearAlert('signup');
+      clearAlert('recovery');
+    }
+
+    function updateAuthUI(user) {
+      currentUser = user;
+      if (user) {
+        openLoginBtn.style.display = 'none';
+        navUserWrap.style.display = 'flex';
+        navUserEmail.textContent = user.user_metadata?.full_name || user.email || 'Authenticated User';
+        navUserEmail.title = user.email || '';
+      } else {
+        openLoginBtn.style.display = 'inline-block';
+        navUserWrap.style.display = 'none';
+        navUserEmail.textContent = '';
+      }
+    }
+
+    async function handleGoogleAuth() {
+      try {
+        oauthLogin('google');
+      } catch (err) {
+        showToast('Google OAuth initialization error: ' + (err.message || String(err)), 'error');
+      }
+    }
+
+    async function handleSignin(e) {
+      e.preventDefault();
+      clearAlert('signin');
+      const email = document.getElementById('signinEmail').value.trim();
+      const password = document.getElementById('signinPassword').value;
+      const submitBtn = document.getElementById('btnSigninSubmit');
+
+      if (!email || !password) {
+        showAlert('signin', 'Please provide both email and password.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      try {
+        const user = await login(email, password);
+        updateAuthUI(user);
+        closeModal();
+        showToast(`Welcome back, ${user.user_metadata?.full_name || user.email}!`, 'success');
+        document.getElementById('signinForm').reset();
+      } catch (err) {
+        if (err instanceof AuthError) {
+          if (err.status === 401) {
+            showAlert('signin', 'Invalid email or password. Please try again.');
+          } else if (err.status === 400 && err.message?.toLowerCase().includes('confirm')) {
+            showAlert('signin', 'Email is not confirmed. Please check your inbox for the confirmation link.');
+          } else {
+            showAlert('signin', err.message || 'Failed to sign in.');
+          }
+        } else if (err instanceof MissingIdentityError) {
+          showAlert('signin', 'Netlify Identity is not enabled on this site.');
+        } else {
+          showAlert('signin', err.message || 'An error occurred during sign in.');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign in';
+      }
+    }
+
+    async function handleSignup(e) {
+      e.preventDefault();
+      clearAlert('signup');
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const submitBtn = document.getElementById('btnSignupSubmit');
+
+      if (!email || !password) {
+        showAlert('signup', 'Please enter your email and a password.');
+        return;
+      }
+
+      if (password.length < 8) {
+        showAlert('signup', 'Password must be at least 8 characters.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Creating account...';
+
+      try {
+        const user = await signup(email, password, name ? { full_name: name } : undefined);
+        if (user.emailVerified) {
+          updateAuthUI(user);
+          closeModal();
+          showToast(`Account created! Welcome, ${name || user.email}.`, 'success');
+          document.getElementById('signupForm').reset();
+        } else {
+          showAlert('signup', 'Account created! Please check your email to confirm your registration before signing in.', 'success');
+          showToast('Confirmation email sent. Check your inbox to complete setup.', 'info');
+        }
+      } catch (err) {
+        if (err instanceof AuthError) {
+          if (err.status === 403) {
+            showAlert('signup', 'Signups are currently invite-only or disabled.');
+          } else if (err.status === 422) {
+            showAlert('signup', err.message || 'Invalid email or weak password.');
+          } else {
+            showAlert('signup', err.message || 'Signup failed.');
+          }
+        } else if (err instanceof MissingIdentityError) {
+          showAlert('signup', 'Netlify Identity is not enabled on this site.');
+        } else {
+          showAlert('signup', err.message || 'An unexpected error occurred during signup.');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create account';
+      }
+    }
+
+    async function handleRecovery(e) {
+      e.preventDefault();
+      clearAlert('recovery');
+      const email = document.getElementById('recoveryEmail').value.trim();
+      const submitBtn = document.getElementById('btnRecoverySubmit');
+
+      if (!email) {
+        showAlert('recovery', 'Please enter your account email.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        await requestPasswordRecovery(email);
+        showAlert('recovery', 'Password reset instructions sent. Please check your email.', 'success');
+        showToast('Password recovery email dispatched.', 'info');
+      } catch (err) {
+        showAlert('recovery', err.message || 'Failed to send recovery email.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Reset Link';
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await logout();
+        updateAuthUI(null);
+        showToast('You have been signed out.', 'info');
+      } catch (err) {
+        showToast('Sign out error: ' + (err.message || String(err)), 'error');
+      }
+    }
+
+    // Event Listeners
+    openLoginBtn.addEventListener('click', e => { e.preventDefault(); openModal('signin'); });
+    document.getElementById('openSignup').addEventListener('click', e => {
+      e.preventDefault();
+      if (currentUser) {
+        showToast(`You're already signed in as ${currentUser.email}`, 'info');
+      } else {
+        openModal('signup');
+      }
+    });
+    document.getElementById('openSignup2').addEventListener('click', e => {
+      e.preventDefault();
+      if (currentUser) {
+        showToast(`You're already signed in as ${currentUser.email}`, 'info');
+      } else {
+        openModal('signup');
+      }
+    });
+
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('tabSignin').addEventListener('click', () => switchTab('signin'));
+    document.getElementById('tabSignup').addEventListener('click', () => switchTab('signup'));
+
+    document.getElementById('btnGoogleSignin').addEventListener('click', handleGoogleAuth);
+    document.getElementById('btnGoogleSignup').addEventListener('click', handleGoogleAuth);
+
+    document.getElementById('signinForm').addEventListener('submit', handleSignin);
+    document.getElementById('signupForm').addEventListener('submit', handleSignup);
+    document.getElementById('recoveryForm').addEventListener('submit', handleRecovery);
+
+    document.getElementById('forgotPasswordLink').addEventListener('click', e => {
+      e.preventDefault();
+      switchTab('recovery');
+    });
+    document.getElementById('backToSigninLink').addEventListener('click', e => {
+      e.preventDefault();
+      switchTab('signin');
+    });
+
+    logoutBtn.addEventListener('click', handleLogout);
 
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
 
-    function handleGoogle() { alert('Google OAuth — connect to your auth provider.'); }
-    function handleSignin() { alert('Sign in — connect to your auth backend.'); }
-    function handleSignup() { alert('Create account — connect to your auth backend.'); }
+    // Initialize Auth state & handle redirects
+    async function init() {
+      onAuthChange((event, user) => {
+        updateAuthUI(user);
+      });
+
+      // Process OAuth or confirmation redirect hash if present
+      try {
+        const callbackResult = await handleAuthCallback();
+        if (callbackResult) {
+          if (callbackResult.type === 'oauth') {
+            const user = callbackResult.user || await getUser();
+            updateAuthUI(user);
+            showToast(`Signed in successfully with Google!`, 'success');
+          } else if (callbackResult.type === 'confirmation') {
+            const user = callbackResult.user || await getUser();
+            updateAuthUI(user);
+            showToast('Email confirmed! You are now signed in.', 'success');
+          } else if (callbackResult.type === 'recovery') {
+            showToast('Recovery link verified. You may now set a new password.', 'info');
+          }
+          return;
+        }
+      } catch (err) {
+        showToast('Auth error: ' + (err.message || String(err)), 'error');
+      }
+
+      // Check current session
+      try {
+        const user = await getUser();
+        updateAuthUI(user);
+      } catch (e) {
+        // No session active
+      }
+    }
+
+    init();
   </script>
 
 </body>
